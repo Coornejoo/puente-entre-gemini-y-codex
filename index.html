@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="puente-session" content="__SESSION_TOKEN__">
+<title>Puente · Codex y Antigravity</title>
+<style>
+:root{color-scheme:dark;--bg:#11151e;--side:#171d29;--card:#1d2635;--field:#141b28;--line:#344158;--ink:#f4f6fc;--muted:#b4bfd2;--mint:#99eccf;--violet:#ceb8ff;--amber:#ffd3a0;font-family:"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,textarea,select{font:inherit}button,input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+button{cursor:pointer;color:var(--ink);background:#273348;font-weight:650}button:hover:not(:disabled){background:#36465e}button:disabled{opacity:.52;cursor:default}button.primary{background:var(--mint);border-color:transparent;color:#092c25}button.primary:hover:not(:disabled){background:#b5f7e0}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}input,textarea,select{color:var(--ink);background:var(--field);width:100%}textarea{resize:vertical;min-height:5rem;line-height:1.45}label{display:grid;gap:7px;color:var(--muted);font-size:.9rem}h1,h2,h3,p{margin:0}h1{font-size:2rem;line-height:1.12;letter-spacing:-.045em}h2{font-size:1.16rem}h3{font-size:1rem}.muted,small{color:var(--muted)}.warn{color:var(--amber)}.codex{color:var(--mint)}.agy{color:var(--violet)}
+.shell{display:grid;grid-template-columns:minmax(245px,287px) minmax(0,1fr);min-height:100vh}.side{padding:26px 19px;border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;gap:22px}.brand{display:flex;gap:12px;align-items:center;margin-left:3px}.brand-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#112f2e;font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--mint),var(--violet))}.brand-name{font-weight:800;font-size:1.45rem;letter-spacing:-.045em}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.list{display:grid;gap:7px;margin-top:10px;max-height:45vh;overflow:auto}.task-row{text-align:left;display:grid;gap:5px;background:transparent;padding:10px 12px}.task-row[aria-current="true"]{background:#233b43;border-color:#5a9b94}.task-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-row small{font-weight:500}.quotas{border-top:1px solid var(--line);padding-top:17px}.quota-card{margin-top:14px;display:grid;gap:5px}.quota-line{display:flex;justify-content:space-between;gap:8px;font-size:.82rem}.meter{height:5px;background:#38435a;border-radius:10px;overflow:hidden}.meter>span{height:100%;display:block;background:var(--mint)}.meter.agy>span{background:var(--violet)}.mini{font-size:.8rem;padding:6px 9px}
+.main{padding:34px clamp(20px,4vw,62px);max-width:1300px;width:100%;margin:0 auto}.workspace{display:grid;gap:18px}.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.hero p{margin-top:8px}.badge{border-radius:999px;background:#29374d;padding:6px 12px;font-size:.83rem;white-space:nowrap;font-weight:650}.badge.working,.badge.done{color:var(--mint);background:#233d3a}.badge.paused,.badge.failed{color:var(--amber)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;display:grid;gap:12px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.actions{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.actions input{width:82px}.actions .grow{flex:1;min-width:135px}.agent-head{display:flex;align-items:center;gap:9px}.dot{width:10px;height:10px;border-radius:50%;background:currentColor}.history{display:grid;gap:10px}.reply{border-left:3px solid var(--mint)}.reply.agy-border{border-left-color:var(--violet)}.reply header{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}.reply p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}details summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:13px}details .fields{display:grid;gap:11px}.empty{padding:45px 22px;text-align:center;place-items:center}.empty p{max-width:400px;line-height:1.5}.global{min-height:1.25em;margin-top:20px;font-size:.9rem}.context-row{display:flex;align-items:end;gap:10px}.context-row label{flex:1}.context-row button{white-space:nowrap}
+@media(max-width:820px){.shell{grid-template-columns:220px minmax(0,1fr)}.side{padding:20px 13px}.main{padding:24px 17px}.pair{grid-template-columns:1fr}}
+@media(max-width:570px){.shell{display:block}.side{border-right:0;border-bottom:1px solid var(--line)}.list{max-height:155px}.quotas{padding-top:10px}.hero{align-items:start}.context-row{align-items:stretch;flex-direction:column}}
+.check{display:flex;align-items:center;gap:8px;align-self:center}.check input{width:auto;accent-color:var(--mint)}.path{overflow-wrap:anywhere}.project-grid{display:grid;grid-template-columns:minmax(155px,1fr) minmax(220px,2.2fr);gap:12px}.project-files{max-height:290px;overflow:auto;align-content:start}.project-files button{text-align:left;overflow-wrap:anywhere}.editor{font:13px/1.5 Consolas,monospace;min-height:240px;tab-size:4}.terminal{max-height:260px;overflow:auto;margin:0;padding:12px;border-radius:8px;background:var(--field);white-space:pre-wrap;overflow-wrap:anywhere}.notice-list{max-height:160px;overflow:auto}@media(max-width:730px){.project-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">P</div><div><div class="brand-name">Puente</div><small>Codex + Antigravity</small></div></div>
+    <button class="primary" id="create">+ Nueva tarea</button>
+    <section><h2>Tus tareas</h2><div id="list" class="list"></div></section>
+    <section class="quotas"><div class="section-title"><h3>Cuota de 5 horas</h3><button class="mini" id="refresh">Actualizar</button></div><div id="quotas" aria-live="polite"></div></section>
+  </aside>
+  <main class="main"><div id="detail"></div><p id="notice" class="global" role="status"></p></main>
+</div>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const token = document.querySelector('meta[name="puente-session"]').content;
+const agents = ["Codex", "Antigravity"];
+const labels = {draft:"Borrador", queued:"En cola", working:"En curso", paused:"En pausa", done:"Terminada", failed:"Interrumpida"};
+const defaults = [
+  {model:"gpt-6.2-sol", prompt:"Propón una solución concreta y mejora tu propuesta después de la revisión."},
+  {model:"gemini-3.8-flash-medium", prompt:"Revisa la propuesta, identifica problemas y sugiere mejoras concretas."}
+];
+const info = [{models:[], limits:null}, {models:[], limits:null}];
+let tasks = [], selected, enabled = false, processing = false, updating = null, saveTimer, writes = Promise.resolve();
+let cerebro = null, lookup = null;
+let lastTask, refreshedAt = 0;
+const projectViews = new Map();
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, action, primary = false) {
+  const node = el("button", text, primary ? "primary" : "");
+  node.addEventListener("click", action);
+  return node;
+}
+function field(label, node) {
+  const wrapper = el("label", label);
+  wrapper.append(node);
+  return wrapper;
+}
+function edit(tag, value, placeholder, change, disabled = false) {
+  const node = el(tag);
+  node.value = value;
+  node.placeholder = placeholder;
+  node.disabled = disabled;
+  node.addEventListener("input", () => change(node.value));
+  return node;
+}
+function notice(message, warning = false) {
+  get("notice").textContent = message;
+  get("notice").classList.toggle("warn", warning);
+}
+async function api(path, body, model, projectMode) {
+  const headers = {"X-Puente-Session":token};
+  if (model) headers["X-Model"] = model;
+  if (projectMode) headers["X-Puente-Project"] = projectMode;
+  const response = await fetch(path, body === undefined ? {headers} : {method:"POST", headers, body});
+  const text = await response.text();
+  if (!response.ok) throw Error(text);
+  return text;
+}
+function save() {
+  clearTimeout(saveTimer);
+  const snapshot = JSON.stringify(tasks);
+  const attempt = writes.catch(() => {}).then(() => api("/state", snapshot));
+  writes = attempt;
+  attempt.catch(error => notice("No se pudo guardar el historial. " + error.message, true));
+  return attempt;
+}
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 280);
+}
+function title(task) { return task.title.trim() || task.body.trim().split("\n")[0] || "Tarea sin título"; }
+function busy(task) { return task.status === "queued" || task.status === "working"; }
+function complete(task) { return !task.infinite && task.history.length >= task.turns; }
+function progress(task) { return task.history.length + (task.infinite ? " turnos completados · Sin límite" : " de " + task.turns + " turnos completados"); }
+function ready(task) { return task.body.trim() && !complete(task) && (!task.editMode || task.folder.trim()); }
+function renderList() {
+  const list = get("list");
+  list.replaceChildren();
+  if (!tasks.length) list.append(el("small", "Todavía no hay tareas."));
+  for (const task of [...tasks].reverse()) {
+    const row = button("", () => { selected = task.id; render(); });
+    row.className = "task-row";
+    row.setAttribute("aria-current", String(selected === task.id));
+    row.append(el("b", title(task)), el("small", labels[task.status] + " · " + task.history.length + "/" + (task.infinite ? "∞" : task.turns) + " turnos"));
+    list.append(row);
+  }
+}
+function create() {
+  const task = {
+    id:crypto.randomUUID(), title:"", body:"", turns:4, status:"draft", history:[],
+    settings:defaults.map(setting => ({...setting})), project:"", context:"", error:"",
+    infinite:false, editMode:"", folder:"", warnings:[], checkpoint:"", finishedBy:""
+  };
+  tasks.push(task);
+  selected = task.id;
+  saveSoon();
+  render();
+  get("task-body").focus();
+}
+function renderQuotas() {
+  const panel = get("quotas");
+  panel.replaceChildren();
+  info.forEach((provider, index) => {
+    const block = el("div", undefined, "quota-card");
+    block.append(el("h3", agents[index], index ? "agy" : "codex"));
+    if (!provider.limits?.length) {
+      block.append(el("small", updating ? "Consultando…" : "Dato no disponible"));
+      panel.append(block);
+      return;
+    }
+    for (const budget of provider.limits) {
+      const line = el("div", undefined, "quota-line");
+      line.append(el("span", budget.label), el("b", Math.round(budget.remaining) + "%"));
+      const meter = el("div", undefined, "meter" + (index ? " agy" : ""));
+      meter.setAttribute("role", "progressbar");
+      meter.setAttribute("aria-label", budget.label + " disponible");
+      meter.setAttribute("aria-valuenow", String(Math.round(budget.remaining)));
+      const fill = el("span");
+      fill.style.width = Math.max(0, Math.min(100, budget.remaining)) + "%";
+      meter.append(fill);
+      block.append(line, meter);
+    }
+    panel.append(block);
+  });
+}
+async function refresh() {
+  if (updating) return updating;
+  updating = Promise.allSettled([
+    api("/codex-info", "").then(raw => {
+      const [catalog, usage] = JSON.parse(raw);
+      if (Array.isArray(catalog.result?.data)) {
+        info[0].models = catalog.result.data.map(model => [model.model, model.displayName]);
+      }
+      const result = usage.result;
+      const snapshots = Object.values(result?.rateLimitsByLimitId || {});
+      const limits = (snapshots.length ? snapshots : [result?.rateLimits]).flatMap(snapshot => {
+        const window = [snapshot?.primary, snapshot?.secondary].find(entry => entry?.windowDurationMins === 300);
+        return typeof window?.usedPercent === "number" ? [{label:snapshot.limitName || "Disponible", remaining:100-window.usedPercent}] : [];
+      });
+      info[0].limits = limits;
+    }),
+    api("/agy-models", "").then(raw => {
+      info[1].models = raw.trim().split(/\r?\n/).map(line => line.split("\t")).filter(pair => pair.length === 2);
+    }),
+    api("/agy-usage", "").then(raw => {
+      const groups = JSON.parse(raw).command?.data?.groups || [];
+      info[1].limits = groups.flatMap(group => {
+        const bucket = group.buckets.find(value => value.window === "5h");
+        return typeof bucket?.remaining_fraction === "number" ? [{label:group.name, remaining:100*bucket.remaining_fraction}] : [];
+      });
+    })
+  ]).then(results => {
+    if (results[0].status === "rejected") info[0].limits = null;
+    if (results[2].status === "rejected") info[1].limits = null;
+    updating = null;
+    refreshedAt = Date.now();
+    get("refresh").disabled = !enabled;
+    renderQuotas();
+    syncModels();
+  });
+  get("refresh").disabled = true;
+  renderQuotas();
+  return updating;
+}
+function syncModels() {
+  const task = tasks.find(task => task.id === selected);
+  if (!task) return;
+  task.settings.forEach((setting, index) => {
+    const select = get("model-" + index);
+    if (!select) return;
+    const options = info[index].models.filter(pair => pair[0]);
+    if (!options.some(pair => pair[0] === setting.model)) options.unshift([setting.model, setting.model]);
+    select.replaceChildren(...options.map(([value, label]) => {
+      const option = el("option", label || value);
+      option.value = value;
+      return option;
+    }));
+    select.value = setting.model;
+  });
+}
+function agentCard(task, index) {
+  const card = el("section", undefined, "card");
+  const heading = el("div", undefined, "agent-head " + (index ? "agy" : "codex"));
+  heading.append(el("span", undefined, "dot"), el("h2", agents[index]));
+  const select = el("select");
+  select.id = "model-" + index;
+  select.disabled = busy(task);
+  select.onchange = () => { task.settings[index].model = select.value; saveSoon(); };
+  const prompt = edit("textarea", task.settings[index].prompt, "Rol e instrucciones", value => {
+    task.settings[index].prompt = value; saveSoon();
+  }, busy(task));
+  prompt.rows = 3;
+  card.append(heading, field("Modelo", select), field("Prompt del agente", prompt));
+  return card;
+}
+function contextCard(task) {
+  const details = el("details", undefined, "card");
+  details.open = Boolean(task.context) || lookup === task.id || cerebro?.id === task.id;
+  details.append(el("summary", task.context ? "Cerebro · contexto adjunto" : "Cerebro · adjuntar contexto"));
+  const fields = el("div", undefined, "fields");
+  const row = el("div", undefined, "context-row");
+  const project = edit("input", task.project, "Ej. Puente Antigravity y Codex", value => {
+    task.project = value;
+    query.disabled = busy(task) || !!lookup || !value.trim();
+    saveSoon();
+  }, busy(task));
+  const query = button(lookup === task.id ? "Consultando…" : "Consultar", async () => {
+    const name = task.project.trim();
+    lookup = task.id;
+    render();
+    try {
+      const data = JSON.parse(await api("/cerebro", name));
+      const confirmed = (data.decisiones || []).filter(decision => decision.estado === "vigente").map(decision => "• " + decision.texto);
+      const text = [data.ficha, ...confirmed].filter(Boolean).join("\n\n");
+      if (!text) throw Error("Cerebro no encontró una ficha ni decisiones vigentes.");
+      cerebro = {id:task.id, name, text};
+    } catch (error) { cerebro = {id:task.id, name, error:error.message}; }
+    finally { lookup = null; if (selected === task.id) render(); }
+  });
+  query.disabled = busy(task) || !!lookup || !task.project.trim();
+  row.append(field("Nombre del proyecto", project), query);
+  fields.append(row);
+  if (cerebro?.id === task.id && cerebro.name === task.project.trim()) {
+    if (cerebro.error) fields.append(el("p", cerebro.error, "warn"));
+    else {
+      const preview = edit("textarea", cerebro.text, "", value => { cerebro.text = value; }, busy(task));
+      preview.rows = 6;
+      const attach = button("Adjuntar contexto", () => {
+        task.context = preview.value.trim();
+        cerebro = null;
+        saveSoon();
+        render();
+      });
+      attach.disabled = busy(task);
+      fields.append(field("Revisa qué compartir con los agentes", preview), attach);
+    }
+  }
+  if (task.context) {
+    const remove = button("Quitar contexto adjunto", () => { task.context = ""; saveSoon(); render(); });
+    remove.disabled = busy(task);
+    fields.append(el("small", "El texto adjunto se comparte con Codex y Antigravity al ejecutar esta tarea."), remove);
+  }
+  details.append(fields);
+  return details;
+}
+function workspaceCard(task) {
+  const details = el("details", undefined, "card");
+  const mode = el("select");
+  for (const [value, label] of [["","Solo conversación"],["codex","Codex edita y Antigravity revisa"],["both","Ambos editan"]]) {
+    const option = el("option", label);
+    option.value = value;
+    mode.append(option);
+  }
+  mode.value = task.editMode;
+  mode.disabled = busy(task);
+  mode.onchange = () => { task.editMode = mode.value; saveSoon(); render(); };
+  const box = el("div", undefined, "fields");
+  const view = projectViews.get(task.id) || {dir:"", entries:[], file:"", draft:"", before:"", output:"", open:false};
+  projectViews.set(task.id, view);
+  details.open = view.open || !!task.editMode;
+  details.ontoggle = () => { view.open = details.open; };
+  details.append(el("summary","Proyecto · archivos, edición y pruebas"));
+  box.append(field("Permisos de los agentes", mode));
+  const load = async (path, file) => {
+    if (view.file && view.draft !== view.before.replace(/\r\n/g,"\n") && !confirm("Hay cambios sin guardar. ¿Quieres descartarlos?")) return;
+    try {
+      const result = await api(file ? "/project-file" : "/project-tree", task.folder.trim()+"\n"+path);
+      if (file) {
+        view.file = path; view.before = result; view.draft = result.replace(/\r\n/g,"\n");
+      } else {
+        view.dir = path; view.file = "";
+        view.entries = result.trimEnd().split("\n").filter(Boolean).map(line => line.split("\t"));
+      }
+      view.error = "";
+    } catch (error) { view.error = error.message; }
+    if (selected === task.id) render();
+  };
+  const row = el("div", undefined, "context-row");
+  const folder = edit("input", task.folder, "C:\\Proyectos\\MiApp", value => {
+    task.folder = value;
+    view.entries = []; view.dir = ""; view.file = "";
+    fileBrowser.replaceChildren();
+    open.disabled = !value.trim();
+    get("task-action").disabled = busy(task) ? !!task.pause : !ready(task);
+    saveSoon();
+  }, busy(task));
+  const open = button("Abrir carpeta", () => load("", false));
+  open.disabled = !task.folder.trim();
+  row.append(field("Ruta completa de la carpeta", folder),open);
+  box.append(row);
+  if (view.error) box.append(el("p",view.error,"warn"));
+  const fileBrowser = el("div",undefined,"project-grid");
+  const tree = el("div",undefined,"fields project-files");
+  const content = el("div",undefined,"fields");
+  if (view.dir) tree.append(button("Subir de carpeta", () => load(view.dir.split("/").slice(0,-1).join("/"),false)));
+  for (const [kind,name] of view.entries) {
+    const path = view.dir ? view.dir+"/"+name : name;
+    tree.append(button(kind === "carpeta" ? name+"/" : name, () => load(path,kind === "archivo")));
+  }
+  if (view.file) {
+    const file = edit("textarea", view.draft, "", value => { view.draft = value; }, busy(task));
+    file.className = "editor";
+    file.spellcheck = false;
+    const saveFile = button("Guardar archivo", async () => {
+      saveFile.disabled = true;
+      try {
+        const value = view.before.includes("\r\n") && !view.before.replaceAll("\r\n","").includes("\n")
+          ? view.draft.replaceAll("\n","\r\n") : view.draft;
+        const bytes = new TextEncoder().encode(view.before).length;
+        await api("/project-save", task.folder.trim()+"\n"+view.file+"\n"+bytes+"\n"+view.before+value);
+        view.before = value;
+        notice("Archivo guardado.");
+      } catch (error) { notice(error.message,true); }
+      finally { saveFile.disabled = busy(task); }
+    });
+    saveFile.disabled = busy(task);
+    content.append(el("strong",view.file,"path"),field("Contenido del archivo",file),saveFile);
+  } else if (view.entries.length) content.append(el("p","Abre un archivo para ver su contenido.","muted"));
+  fileBrowser.append(tree,content);
+  box.append(fileBrowser);
+  const tests = el("div",undefined,"context-row");
+  const testsSelect = el("select");
+  for (const [id,label] of [["rust","Rust · cargo test"],["node","JavaScript · npm test"],["python","Python · pytest"]]) {
+    const option = el("option",label); option.value = id; testsSelect.append(option);
+  }
+  testsSelect.value = view.suite || "rust";
+  testsSelect.onchange = () => { view.suite = testsSelect.value; };
+  const test = button(view.testing ? "Ejecutando…" : "Ejecutar pruebas", async () => {
+    view.testing = true;
+    view.output = "";
+    render();
+    try { view.output = await api("/project-test",task.folder.trim()+"\n"+testsSelect.value); }
+    catch (error) { view.output = error.message; }
+    finally { view.testing = false; if (selected === task.id) render(); }
+  });
+  test.disabled = view.testing || !task.folder.trim() || busy(task);
+  tests.append(field("Pruebas del proyecto",testsSelect),test);
+  box.append(tests);
+  if (view.output) {
+    box.append(el("pre",view.output,"terminal"),button("Enviar resultado a los agentes", () => {
+      addWarning(task,"Resultado de pruebas:\n"+view.output.slice(-6000));
+      render();
+    }));
+  }
+  const preview = el("div",undefined,"context-row");
+  const addr = edit("input", view.url || "", "http://localhost:3000", value => { view.url = value; });
+  preview.append(field("Dirección de la aplicación en ejecución",addr),button("Abrir aplicación", () => {
+    try {
+      const url = new URL(addr.value);
+      if (!["http:","https:"].includes(url.protocol) || !["localhost","127.0.0.1","[::1]"].includes(url.hostname) || url.username || url.password) throw Error();
+      window.open(url.href,"_blank","noopener,noreferrer");
+    } catch { notice("Introduce una dirección local como http://localhost:3000.",true); }
+  }));
+  box.append(preview);
+  details.append(box);
+  return details;
+}
+function addWarning(task, text) {
+  task.warnings.push({text, turn:task.history.length + (task.status === "working" ? 2 : 1)});
+  saveSoon();
+}
+function warningsCard(task) {
+  const card = el("section",undefined,"card");
+  const note = edit("textarea","","Ej. No cambien el formato de los archivos.",value => { send.disabled = !value.trim(); });
+  note.rows = 2;
+  note.maxLength = 6000;
+  const send = button("Enviar aviso",() => { addWarning(task,note.value.trim()); render(); });
+  send.disabled = true;
+  card.append(el("h2","Avisos para los agentes"),field("Mensaje para los próximos turnos",note),send);
+  if (task.warnings.length) {
+    const list = el("div",undefined,"fields notice-list");
+    for (const warning of task.warnings.slice().reverse()) list.append(el("small",warning.text));
+    card.append(list);
+  }
+  return card;
+}
+function render() {
+  renderList();
+  const detail = get("detail");
+  detail.replaceChildren();
+  const task = tasks.find(task => task.id === selected);
+  if (!task) {
+    const placeholder = el("section", undefined, "card empty");
+    placeholder.append(el("h1", "Espacio de trabajo"), el("p", "Crea una tarea, elige un modelo para cada agente y sigue sus respuestas.", "muted"));
+    const start = button("Crear tarea", create, true);
+    start.disabled = !enabled;
+    placeholder.append(start);
+    detail.append(placeholder);
+    return;
+  }
+  const workspace = el("div", undefined, "workspace");
+  const hero = el("header", undefined, "hero");
+  const titleBox = el("div");
+  titleBox.append(el("h1", "Espacio de trabajo"), el("p", progress(task), "muted"));
+  hero.append(titleBox, el("span", task.pause ? "Pausando…" : labels[task.status], "badge " + task.status));
+  const taskCard = el("section", undefined, "card");
+  const titleInput = edit("input", task.title, "Ej. Revisar un plan", value => { task.title = value; saveSoon(); renderList(); });
+  const body = edit("textarea", task.body, "¿Qué quieres que hagan los agentes?", value => {
+    task.body = value; saveSoon(); renderList(); action.disabled = !ready(task);
+  }, busy(task));
+  body.id = "task-body";
+  body.rows = 4;
+  const turnInput = edit("input", task.turns, "", value => {
+    if (!value) return;
+    task.turns = Math.min(40, Math.max(2, task.history.length, Math.trunc(Number(value))));
+    titleBox.lastChild.textContent = progress(task);
+    action.disabled = !ready(task);
+    saveSoon(); renderList();
+  }, busy(task) || task.infinite);
+  turnInput.type = "number";
+  turnInput.min = 2;
+  turnInput.max = 40;
+  turnInput.onblur = () => { turnInput.value = task.turns; };
+  const action = busy(task)
+    ? button("Pausar tarea", () => {
+        if (task.status === "working") task.pause = true;
+        else task.status = "paused";
+        saveSoon(); render();
+      })
+    : button(task.finishedBy === "verified" ? "Reabrir tarea" : task.history.length ? "Continuar tarea" : "Iniciar tarea", async () => {
+        task.error = "";
+        task.pause = false;
+        task.finishedBy = "";
+        task.status = "queued";
+        render();
+        try { await save(); void pump(); }
+        catch { task.status = "paused"; render(); }
+      }, true);
+  action.id = "task-action";
+  action.disabled = busy(task) ? !!task.pause : !ready(task);
+  const forever = el("input");
+  forever.type = "checkbox";
+  forever.checked = task.infinite;
+  forever.disabled = busy(task);
+  forever.onchange = () => { task.infinite = forever.checked; saveSoon(); render(); };
+  const foreverLabel = field("Sin límite de turnos",forever);
+  foreverLabel.className = "check";
+  const actions = el("div", undefined, "actions");
+  actions.append(action, field("Turnos totales", turnInput), foreverLabel);
+  if (task.pause) actions.append(el("small", "Se pausará al terminar el turno actual."));
+  if (task.status === "done" && task.finishedBy === "verified") {
+    actions.append(el("small", "Los dos agentes verificaron el cierre."));
+  } else if (task.status === "done" && complete(task)) {
+    actions.append(el("small", "Se alcanzó el límite configurado. Aumenta los turnos para seguir."));
+  }
+  taskCard.append(field("Título", titleInput), field("Tarea", body), actions);
+  if (task.error) taskCard.append(el("p", task.error, "warn"));
+  const pair = el("div", undefined, "pair");
+  pair.append(agentCard(task, 0), agentCard(task, 1));
+  const history = el("section", undefined, "history");
+  history.append(el("h2", "Conversación"));
+  if (!task.history.length) history.append(el("p", "Aquí aparecerán las respuestas de esta tarea.", "muted"));
+  task.history.forEach((reply, index) => {
+    const card = el("article", undefined, "card reply" + (reply.agent ? " agy-border" : ""));
+    const head = el("header");
+    head.append(el("h3", agents[reply.agent], reply.agent ? "agy" : "codex"), el("small", "Turno " + (index+1) + " · " + reply.model));
+    card.append(head, el("p", reply.text));
+    history.append(card);
+  });
+  workspace.append(hero, taskCard, pair, workspaceCard(task), warningsCard(task), contextCard(task), history);
+  detail.append(workspace);
+  syncModels();
+}
+function updateTask(task) {
+  if (selected === task.id) render();
+  else renderList();
+}
+function pendingVerification(task, index) {
+  const prior = task.history.at(-1);
+  return prior?.finish === "proposed" && prior.agent !== index && prior.warningCount === task.warnings.length;
+}
+function promptFor(task, index) {
+  const quotas = info.map((provider, n) => agents[n] + ": " + (provider.limits?.map(limit =>
+    limit.label + " " + Math.round(limit.remaining) + "% disponible").join(", ") || "dato no disponible")).join("\n");
+  const history = task.history.slice(-6).map(reply => ({agente:agents[reply.agent], modelo:reply.model, respuesta:reply.text.slice(-6000)}));
+  const turn = task.history.length + 1;
+  const editing = task.editMode === "both" || (task.editMode === "codex" && index === 0);
+  const scope = editing
+    ? "Trabaja directamente en los archivos de la carpeta actual. Haz cambios concretos, verifica lo que puedas y reporta archivos, pruebas y bloqueos. Evita repetir trabajo ya hecho."
+    : task.editMode
+      ? "Lee el código de la carpeta actual, revisa los cambios y señala hallazgos concretos por archivo. Conserva el contenido del proyecto."
+      : "Colabora por escrito. No uses herramientas ni modifiques archivos.";
+  const warnings = task.warnings.filter(warning => warning.turn <= turn).slice(-6).map(warning => warning.text).join("\n\n");
+  const checkpoint = task.infinite || turn >= 6
+    ? "Al final añade un bloque [RESUMEN_PUENTE] ... [/RESUMEN_PUENTE] de hasta 1500 caracteres. Actualiza el estado: cambios, decisiones, resultados, avisos vigentes y siguiente paso."
+    : "";
+  const finish = pendingVerification(task,index)
+    ? "El otro agente propone cerrar. Verifica el encargo y los avisos vigentes. Usa [PUENTE:CONFIRMAR_CIERRE] solo si están cumplidos todos los requisitos y las pruebas necesarias. Si queda trabajo o hay un resultado sin comprobar, indica el siguiente paso y usa [PUENTE:CONTINUAR]."
+    : "Si cumpliste todo el encargo, entrega el resultado comprobable y propón cerrar con [PUENTE:PROPONER_CIERRE]. Si queda trabajo o una prueba pendiente, indica el siguiente paso concreto y usa [PUENTE:CONTINUAR].";
+  return [
+    scope, "Sé breve y prioriza resultados verificables. Usa el historial y Cerebro como referencias. En el último turno entrega el resultado final.",
+    checkpoint,
+    "ROL\n"+task.settings[index].prompt, "TAREA\n"+task.body,
+    "TURNO "+turn+(task.infinite ? " · SIN LÍMITE" : " DE "+task.turns),
+    "CUOTAS DE 5 HORAS (última lectura)\n"+quotas,
+    "AVISOS DEL USUARIO\n"+(warnings || "Sin avisos."),
+    "RESUMEN ACUMULADO\n"+(task.checkpoint || "Sin resumen previo."),
+    "CONTEXTO DE CEREBRO ADJUNTADO POR EL USUARIO\n"+(task.context || "Sin contexto adjunto."),
+    "HISTORIAL RECIENTE (JSON)\n"+JSON.stringify(history),
+    "CONTROL DE CIERRE\n"+finish+" Pon la señal de cierre sola en la última línea, después del resumen si lo incluyes."
+  ].filter(Boolean).join("\n\n");
+}
+function exhausted(agent, model) {
+  const limits = info[agent].limits || [];
+  if (agent === 0) return limits.length > 0 && limits.every(limit => limit.remaining <= 0);
+  const gemini = /^(gemini|orchestrator)/i.test(model);
+  return limits.some(limit => /gemini/i.test(limit.label) === gemini && limit.remaining <= 0);
+}
+function splitCheckpoint(text, task) {
+  const match = /\[RESUMEN_PUENTE\]([\s\S]*?)\[\/RESUMEN_PUENTE\]\s*$/i.exec(text);
+  if (!match) return text.trim();
+  task.checkpoint = match[1].trim().slice(0, 1500);
+  return text.slice(0, match.index).trim() || task.checkpoint;
+}
+function splitFinish(text, task) {
+  const signal = /(?:^|\r?\n)\s*\[PUENTE:(PROPONER_CIERRE|CONFIRMAR_CIERRE|CONTINUAR)\]\s*$/i.exec(text);
+  if (!signal) return {text:splitCheckpoint(text,task), finish:""};
+  const body = splitCheckpoint(text.slice(0,signal.index),task);
+  const flag = signal[1].toUpperCase();
+  const finish = body && (flag === "PROPONER_CIERRE" ? "proposed" : flag === "CONFIRMAR_CIERRE" ? "confirmed" : "");
+  return {text:body || "El agente no entregó un resultado verificable.", finish};
+}
+async function refreshOpenFile(task) {
+  const view = projectViews.get(task.id);
+  if (!task.editMode || !view?.file || view.draft !== view.before.replace(/\r\n/g,"\n")) return;
+  const file = view.file;
+  const before = view.before;
+  try {
+    const current = await api("/project-file", task.folder.trim()+"\n"+file);
+    if (view.file !== file || view.draft !== before.replace(/\r\n/g,"\n")) return;
+    view.before = current;
+    view.draft = current.replace(/\r\n/g,"\n");
+  } catch (error) { view.error = error.message; }
+}
+async function pump() {
+  if (processing) return;
+  processing = true;
+  try {
+    while (true) {
+      const previous = tasks.findIndex(task => task.id === lastTask);
+      const order = [...tasks.slice(previous+1), ...tasks.slice(0,previous+1)];
+      const task = order.find(task => task.status === "queued");
+      if (!task) break;
+      lastTask = task.id;
+      task.status = "working";
+      updateTask(task);
+      try {
+        await save();
+        if (updating || Date.now() - refreshedAt > 30_000) await refresh();
+        if (task.pause) { task.pause = false; task.status = "paused"; await save(); updateTask(task); continue; }
+        const agent = task.history.length % agents.length;
+        const model = task.settings[agent].model;
+        if (exhausted(agent, model)) {
+          task.status = "paused";
+          task.error = "Cuota de 5 horas agotada para " + agents[agent] + ". Puedes retomar la tarea cuando se renueve.";
+          await save(); updateTask(task); continue;
+        }
+        const verify = pendingVerification(task,agent);
+        const warningCount = task.warnings.length;
+        const prompt = promptFor(task, agent);
+        const prefix = task.editMode ? task.folder.trim()+"\n" : "";
+        const body = agent === 0 ? prompt : JSON.stringify({event:"user",message:{content:prompt}}) + "\n";
+        const output = await api(agent ? "/agy-turn" : "/codex-turn", prefix+body, model, task.editMode);
+        let text = output;
+        if (agent === 1) {
+          const result = output.trim().split(/\r?\n/).map(line => JSON.parse(line)).findLast(event => event.event === "result")?.result;
+          if (result?.status !== "SUCCESS") throw Error(result?.error || "Antigravity no devolvió un resultado.");
+          text = result.response;
+        }
+        if (!text?.trim()) throw Error("El agente devolvió una respuesta vacía.");
+        const reply = splitFinish(text,task);
+        const verified = verify && reply.finish === "confirmed" && warningCount === task.warnings.length;
+        task.history.push({agent, model, ...reply, warningCount});
+        if (verified) task.finishedBy = "verified";
+        else if (complete(task)) task.finishedBy = "limit";
+        task.status = task.finishedBy ? "done" : task.pause ? "paused" : "queued";
+        task.pause = false;
+        await save();
+        await refreshOpenFile(task);
+      } catch (error) {
+        task.pause = false;
+        task.status = "failed";
+        task.error = error.message;
+        await save().catch(() => {});
+      }
+      updateTask(task);
+    }
+  } finally { processing = false; void refresh(); }
+}
+async function init() {
+  try {
+    tasks = JSON.parse(await api("/state"));
+    for (const task of tasks) {
+      task.editMode ??= "";
+      task.folder ??= "";
+      task.infinite ??= false;
+      task.warnings ??= [];
+      task.checkpoint ??= "";
+      task.finishedBy ??= "";
+      if (busy(task)) { task.status = "paused"; task.pause = false; }
+    }
+    selected = tasks.at(-1)?.id;
+    enabled = true;
+    get("create").disabled = false;
+    render();
+    void refresh();
+    setInterval(refresh, 60_000);
+  } catch (error) {
+    notice("No se pudo cargar tu espacio de trabajo. " + error.message, true);
+  }
+}
+get("create").onclick = create;
+get("create").disabled = true;
+get("refresh").onclick = refresh;
+get("refresh").disabled = true;
+render();
+if (navigator.locks) {
+  void navigator.locks.request("puente-tablero", {ifAvailable:true}, async lock => {
+    if (!lock) { notice("Puente ya está abierto en otra pestaña de este navegador.", true); return; }
+    await init();
+    await new Promise(resolve => addEventListener("pagehide", resolve, {once:true}));
+  });
+} else {
+  notice("Abre Puente en una versión reciente de Edge o Chrome.", true);
+}
+</script>
+</body>
+</html>
